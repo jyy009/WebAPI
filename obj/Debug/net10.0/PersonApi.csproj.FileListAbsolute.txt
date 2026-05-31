@@ -64,3 +64,4 @@
 /Users/ji/Developer/API/PersonApi/obj/Debug/net10.0/PersonApi.csproj.Up2Date
 /Users/ji/Developer/API/PersonApi/obj/Debug/net10.0/PersonApi.genruntimeconfig.cache
 /Users/ji/Developer/API/PersonApi/obj/Debug/net10.0/ref/PersonApi.dll
+/Users/ji/Developer/API/PersonApi/obj/Debug/net10.0/PersonApi.sourcelink.json
