@@ -1,6 +1,32 @@
+# Build output
 bin/
 obj/
+
+# User-specific files
 *.user
-*.vs/
+*.suo
+
+# IDE folders
+.vs/
 .vscode/
+
+# Local database files
 *.db
+
+# NuGet packages (if not using package restore)
+packages/
+*.nupkg
+
+# Environment / secrets
+.env
+*.env.local
+appsettings.*.json
+!appsettings.json
+!appsettings.Development.json
+
+# Test results
+TestResults/
+*.trx
+
+# Publish output
+publish/
