@@ -1,44 +1,41 @@
 using Microsoft.AspNetCore.Mvc;
 using PersonApi.Models;
 using PersonApi.Models.Requests;
+using PersonApi.Services;
 
 namespace PersonApi.Controllers;
 
 [ApiController]
 [Route("[controller]")]
 
-public class CoursesController : ControllerBase
+public class CoursesController(ICourseService service) : ControllerBase
 {
 
-  readonly List<Course> courses =
-[
-    new("API", "Learn how to create APIs"),
-    new("Javascript", "Learn how to write javascript"),
-    new("CSS", "Learn how to make beautiful pages"),
-];
+  private readonly ICourseService _service = service;
 
   [HttpGet]
   public ActionResult<List<Course>> GetCourses()
 
   {
-    return Ok(courses);
+    return Ok(_service.GetCourses());
 
   }
 
   [HttpGet]
   [Route("{id}")]
-
   public ActionResult<Course?> GetCourseById(string id)
   {
     try
     {
-      Course? foundCourse = courses.FirstOrDefault(c => c.Id == id);
-      if (foundCourse == null)
+
+      Course? found = _service.GetCourseById(id);
+
+      if (found == null)
       {
         return NotFound("course not found");
       }
 
-      return Ok(foundCourse);
+      return Ok(found);
     }
     catch (Exception ex)
     {
@@ -52,15 +49,9 @@ public class CoursesController : ControllerBase
   {
     try
     {
-      if (string.IsNullOrEmpty(request.Title) || string.IsNullOrEmpty(request.Description))
-      {
-        return BadRequest("fields required");
-      }
-      ;
-      Course newCourse = new(request.Title, request.Description);
-      courses.Add(newCourse);
+      Course created = _service.CreateCourse(request);
 
-      return Created("/courses", newCourse);
+      return Created("/courses", created);
     }
     catch (Exception ex)
     {
@@ -76,16 +67,8 @@ public class CoursesController : ControllerBase
   {
     try
     {
-      Course? foundCourse = courses.FirstOrDefault(c => c.Id == id);
-      if (foundCourse == null)
-      {
-        return NotFound("course not found ");
-      }
-
-      foundCourse.Title = request.Title;
-      foundCourse.Description = request.Description;
-
-      return Ok("foundCourse");
+      Course? updated = _service.UpdateCourse(id, request);
+      return Created("/courses", updated);
     }
     catch (Exception ex)
     {
@@ -100,13 +83,9 @@ public class CoursesController : ControllerBase
   {
     try
     {
-      Course? foundCourse = courses.FirstOrDefault(c => c.Id == id);
-      if (foundCourse == null)
-      {
-        return NotFound("course not found");
-      }
+      Course? deleted = _service.DeleteCourse(id);
 
-      return NoContent();
+      return Ok(service.DeleteCourse(id));
     }
     catch (Exception ex)
     {
@@ -114,5 +93,4 @@ public class CoursesController : ControllerBase
     }
     ;
   }
-
 }

@@ -13,7 +13,7 @@ public interface IStudentService
 
 public class StudentService : IStudentService
 {
-  readonly List<Student> students =
+  private readonly List<Student> students =
  [
     new("ji", "test@gmail.com"),
     new("teds", "test@gmail.com"),
