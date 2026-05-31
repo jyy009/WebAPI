@@ -51,7 +51,7 @@ public class StudentsController(IStudentService studentService) : ControllerBase
   }
 
   [HttpPost]
-  public ActionResult<Student?> CreateStudent([FromBody] CreateStudentRequest req)
+  public ActionResult<Student> CreateStudent([FromBody] CreateStudentRequest req)
   {
     try
     {

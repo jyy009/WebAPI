@@ -1,6 +1,6 @@
 namespace PersonApi.Models.Requests;
 
-public struct CreateCourseInfoRequest
+public struct CreateCourseInstanceRequest
 {
   public DateTime StartDate { get; set; } 
   public DateTime EndDate { get; set; } 

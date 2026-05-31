@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using PersonApi.Models;
+using PersonApi.Models.Requests;
 
 namespace PersonApi.Controllers;
 
@@ -21,7 +22,7 @@ public class CourseInstanceController : ControllerBase
         new("aud", "test@gmail.com"),
     ];
 
-  private readonly List<CourseInfo> courseInstance;
+  private readonly List<CourseInstance> courseInstance;
 
   public CourseInstanceController()
   {
@@ -49,8 +50,111 @@ public class CourseInstanceController : ControllerBase
   }
 
   [HttpGet]
-  public ActionResult<List<CourseInfo>> GetCourseInstance()
+  public ActionResult<List<CourseInstance>> GetCourseInstance()
   {
     return Ok(courseInstance);
+  }
+
+  public ActionResult<CourseInstance?> GetCourseInstanceByStudentId(string id)
+  {
+    try
+    {
+      var student = students.FirstOrDefault(s => s.Id == id);
+      if (student == null)
+      {
+        return NotFound("student not found");
+      }
+
+      var studentCourses = courseInstance
+          .Where(ci => ci.Students.Any(s => s.Id == id))
+          .Select(ci => ci.Course)
+          .DistinctBy(c => c.Id)
+          .ToList();
+
+      return Ok(studentCourses);
+    }
+    catch (Exception ex)
+    {
+      return BadRequest(ex);
+    }
+  }
+
+  [HttpPost]
+  public ActionResult<CourseInstance> CreateCourseInstance([FromBody] CreateCourseInstanceRequest request)
+  {
+    try
+    {
+      CourseInstance newCourseInstance = new(request.StartDate, request.EndDate, request.Course, request.Students);
+      courseInstance.Add(newCourseInstance);
+
+      return Created("/courseinfo", newCourseInstance);
+    }
+    catch (Exception ex)
+    {
+      return BadRequest(ex);
+    }
+    ;
+  }
+
+  [HttpPut]
+  [Route("{id}")]
+  public ActionResult<CourseInstance> UpdateCourseInstance(string id, [FromBody] CreateCourseInstanceRequest request)
+  {
+    try
+    {
+      if (string.IsNullOrWhiteSpace(id))
+      {
+        return BadRequest("course info id is required");
+      }
+      if (request.StartDate == default || request.EndDate == default || request.StartDate >= request.EndDate)
+      {
+        return BadRequest("Valid StartDate and EndDate are required, with StartDate before EndDate ");
+      }
+      if (request.Course == null)
+      {
+        return BadRequest("Course is required");
+      }
+
+      CourseInstance? found = courseInstance.FirstOrDefault(ci => ci.Id == id);
+      if (found is null)
+      {
+        throw new ArgumentException("course instance not found");
+      }
+
+
+      found.StartDate = request.StartDate;
+      found.EndDate = request.EndDate;
+      found.Course = request.Course;
+      found.Students = request.Students;
+
+      return Ok(found);
+    }
+    catch (Exception ex)
+    {
+      return BadRequest(ex);
+    }
+  }
+
+  [HttpDelete]
+  [Route("{id}")]
+  public ActionResult<CourseInstance> DeleteCourseInstance(string id)
+  {
+    try
+    {
+      CourseInstance? found = courseInstance.FirstOrDefault(s => s.Id == id);
+      if (found == null)
+      {
+        return NotFound("course info not found");
+      }
+
+      courseInstance.Remove(found);
+      return Ok(courseInstance);
+    }
+    catch (Exception ex)
+    {
+      return BadRequest(ex);
+    }
+    ;
+
   }
 }

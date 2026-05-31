@@ -1,6 +1,6 @@
 namespace PersonApi.Models;
 
-public class CourseInfo(
+public class CourseInstance(
 DateTime startDate, DateTime endDate, Course course, List<Student> students)
 {
   public string Id { get; set;} = Guid.NewGuid().ToString();
