@@ -1,81 +1,33 @@
 using Microsoft.AspNetCore.Mvc;
 using PersonApi.Models;
 using PersonApi.Models.Requests;
-
-namespace PersonApi.Controllers;
+namespace PersonApi.Services;
 
 [ApiController]
 [Route("[controller]")]
-public class CourseInstanceController : ControllerBase
+public class CourseInstanceController(ICourseInstanceService service) : ControllerBase
 {
-  private readonly List<Course> courses =
-    [
-        new("API", "Learn how to create APIs"),
-        new("Javascript", "Learn how to write javascript"),
-        new("CSS", "Learn how to make beautiful pages"),
-    ];
+  private readonly ICourseInstanceService _service = service;
 
-  private readonly List<Student> students =
-    [
-        new("ji", "test@gmail.com"),
-        new("teds", "test@gmail.com"),
-        new("aud", "test@gmail.com"),
-    ];
-
-  private readonly List<CourseInstance> courseInstance;
-
-  public CourseInstanceController()
-  {
-    courseInstance =
-        [
-            new(
-                new DateTime(2026, 5, 1),
-                new DateTime(2026, 5, 30),
-                courses[0],
-                [students[0], students[1]]
-            ),
-            new(
-                new DateTime(2026, 1, 1),
-                new DateTime(2026, 1, 30),
-                courses[1],
-                [students[1], students[2]]
-            ),
-            new(
-                new DateTime(2026, 3, 1),
-                new DateTime(2026, 3, 30),
-                courses[2],
-                [students[0], students[2]]
-            )
-        ];
-  }
 
   [HttpGet]
   public ActionResult<List<CourseInstance>> GetCourseInstance()
   {
-    return Ok(courseInstance);
+    return Ok(_service.GetCourseInstances());
   }
 
-  public ActionResult<CourseInstance?> GetCourseInstanceByStudentId(string id)
+  [HttpGet]
+  [Route("{id}")]
+  public ActionResult<List<CourseInstance>> GetCourseInstanceByStudentId(string id)
   {
     try
     {
-      var student = students.FirstOrDefault(s => s.Id == id);
-      if (student == null)
-      {
-        return NotFound("student not found");
-      }
-
-      var studentCourses = courseInstance
-          .Where(ci => ci.Students.Any(s => s.Id == id))
-          .Select(ci => ci.Course)
-          .DistinctBy(c => c.Id)
-          .ToList();
-
-      return Ok(studentCourses);
+      List<CourseInstance> found = _service.GetCourseInstanceByStudentId(id);
+      return Ok(found);
     }
     catch (Exception ex)
     {
-      return BadRequest(ex);
+      return BadRequest(ex.Message);
     }
   }
 
@@ -84,10 +36,9 @@ public class CourseInstanceController : ControllerBase
   {
     try
     {
-      CourseInstance newCourseInstance = new(request.StartDate, request.EndDate, request.Course, request.Students);
-      courseInstance.Add(newCourseInstance);
+      CourseInstance created = _service.CreateCourseInstance(request);
 
-      return Created("/courseinfo", newCourseInstance);
+      return Created("/courseinfo", created);
     }
     catch (Exception ex)
     {
@@ -102,32 +53,10 @@ public class CourseInstanceController : ControllerBase
   {
     try
     {
-      if (string.IsNullOrWhiteSpace(id))
-      {
-        return BadRequest("course info id is required");
-      }
-      if (request.StartDate == default || request.EndDate == default || request.StartDate >= request.EndDate)
-      {
-        return BadRequest("Valid StartDate and EndDate are required, with StartDate before EndDate ");
-      }
-      if (request.Course == null)
-      {
-        return BadRequest("Course is required");
-      }
 
-      CourseInstance? found = courseInstance.FirstOrDefault(ci => ci.Id == id);
-      if (found is null)
-      {
-        throw new ArgumentException("course instance not found");
-      }
-
-
-      found.StartDate = request.StartDate;
-      found.EndDate = request.EndDate;
-      found.Course = request.Course;
-      found.Students = request.Students;
-
-      return Ok(found);
+      // need to fix this endpoint
+      CourseInstance? updated = _service.UpdateCourseInstance(id, request);
+      return Ok(updated);
     }
     catch (Exception ex)
     {
@@ -141,14 +70,8 @@ public class CourseInstanceController : ControllerBase
   {
     try
     {
-      CourseInstance? found = courseInstance.FirstOrDefault(s => s.Id == id);
-      if (found == null)
-      {
-        return NotFound("course info not found");
-      }
-
-      courseInstance.Remove(found);
-      return Ok(courseInstance);
+      CourseInstance? deleted = _service.DeleteCourseInstance(id);
+      return Ok(deleted);
     }
     catch (Exception ex)
     {

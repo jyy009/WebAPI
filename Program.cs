@@ -10,6 +10,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddControllers();
 builder.Services.AddSingleton<IStudentService, StudentService>();
 builder.Services.AddSingleton<ICourseService, CourseService>();
+builder.Services.AddSingleton<ICourseInstanceService, CourseInstanceService>();
 
 var app = builder.Build();
 
