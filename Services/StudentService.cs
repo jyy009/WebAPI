@@ -1,5 +1,6 @@
 using PersonApi.Models;
 using PersonApi.Models.Requests;
+using PersonApi.Repositories;
 namespace PersonApi.Services;
 
 public interface IStudentService
@@ -13,22 +14,22 @@ public interface IStudentService
 
 public class StudentService : IStudentService
 {
-  private readonly List<Student> students =
- [
-    new("ji", "test@gmail.com"),
-    new("teds", "test@gmail.com"),
-    new("aud", "test@gmail.com"),
-  ];
+
+  private readonly IStudentRepository _repo;
+
+  public StudentService(IStudentRepository repo)
+  {
+    _repo = repo;
+  }
 
   public List<Student> GetStudents()
   {
-    return students;
+    return _repo.GetStudents();
   }
 
   public Student? GetStudentById(string id)
   {
-    Student? found = students.FirstOrDefault(s => s.Id == id);
-    return found;
+    return _repo.GetStudentById(id);
   }
 
   public Student CreateStudent(CreateStudentRequest req)
@@ -37,36 +38,23 @@ public class StudentService : IStudentService
     {
       throw new ArgumentException("name and email required");
     }
-
     Student newStudent = new(req.Name, req.Email);
-    students.Add(newStudent);
+
+    _repo.CreateStudent(newStudent);
     return newStudent;
   }
 
   public Student? UpdateStudent(string id, CreateStudentRequest req)
   {
-    Student? found = students.FirstOrDefault(s => s.Id == id);
-    if (found == null)
-    {
-      throw new ArgumentException("student not found");
-    }
-
-    found.Name = req.Name;
-    found.Email = req.Email;
-
+    Student? found = _repo.UpdateStudent(id, req);
     return found;
   }
 
   public Student? DeleteStudent(string id)
   {
-    Student? found = students.FirstOrDefault(s => s.Id == id);
-    if (found == null)
-    {
-      return null;
-    }
+    Student? deleted = _repo.DeleteStudent(id);
+    
+    return deleted;
 
-    students.Remove(found);
-    return found;
   }
-
 }

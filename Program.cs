@@ -1,5 +1,6 @@
 using PersonApi.Models;
 using PersonApi.Models.Requests;
+using PersonApi.Repositories;
 using PersonApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,6 +12,7 @@ builder.Services.AddControllers();
 builder.Services.AddSingleton<IStudentService, StudentService>();
 builder.Services.AddSingleton<ICourseService, CourseService>();
 builder.Services.AddSingleton<ICourseInstanceService, CourseInstanceService>();
+builder.Services.AddSingleton<IStudentRepository, InMemoryStudentRepository>();
 
 var app = builder.Build();
 
