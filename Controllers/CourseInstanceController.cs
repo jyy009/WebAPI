@@ -36,6 +36,10 @@ public class CourseInstanceController(ICourseInstanceService service) : Controll
   {
     try
     {
+      if (!ModelState.IsValid)
+      {
+        return ValidationProblem(ModelState);
+      }
       CourseInstance created = _service.CreateCourseInstance(request);
 
       return Created("/courseinfo", created);

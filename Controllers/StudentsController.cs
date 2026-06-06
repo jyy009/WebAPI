@@ -55,6 +55,11 @@ public class StudentsController(IStudentService studentService) : ControllerBase
   {
     try
     {
+      if (!ModelState.IsValid)
+      {
+        // return BadRequest(ModelState);
+        return ValidationProblem(ModelState);
+      }
       Student newStudent = _studentService.CreateStudent(req);
 
       return Created("/students", newStudent);

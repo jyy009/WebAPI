@@ -53,7 +53,7 @@ public class StudentService : IStudentService
   public Student? DeleteStudent(string id)
   {
     Student? deleted = _repo.DeleteStudent(id);
-    
+
     return deleted;
 
   }

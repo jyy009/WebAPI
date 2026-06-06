@@ -53,6 +53,9 @@ public class CourseInstanceService : ICourseInstanceService
             )
         ];
   }
+  private Course? GetCourseById(string id) =>
+        courses.FirstOrDefault(c => c.Id == id);
+
   public List<CourseInstance> GetCourseInstances()
   {
     return courseInstance;
@@ -68,7 +71,20 @@ public class CourseInstanceService : ICourseInstanceService
 
   public CourseInstance CreateCourseInstance(CreateCourseInstanceRequest request)
   {
-    CourseInstance newCourseInstance = new(request.StartDate, request.EndDate, request.Course, request.Students);
+    // CourseInstance newCourseInstance = new(request.StartDate, request.EndDate, request.CourseId, request.Students);
+    // courseInstance.Add(newCourseInstance);
+    // return newCourseInstance;
+    Course? course = GetCourseById(request.CourseId);
+    if (course == null)
+      throw new KeyNotFoundException("Course not found");
+
+
+    var newCourseInstance = new CourseInstance(
+        request.StartDate,
+        request.EndDate,
+course,
+        request.Students);
+
     courseInstance.Add(newCourseInstance);
     return newCourseInstance;
 
@@ -82,10 +98,13 @@ public class CourseInstanceService : ICourseInstanceService
       throw new ArgumentException("course instance not found");
     }
 
+    var course = GetCourseById(request.CourseId);
+    if (course == null)
+      throw new KeyNotFoundException("Course not found");
 
     found.StartDate = request.StartDate;
     found.EndDate = request.EndDate;
-    found.Course = request.Course;
+    found.Course = course;
     found.Students = request.Students;
 
     return found;

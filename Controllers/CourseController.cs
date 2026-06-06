@@ -49,6 +49,10 @@ public class CoursesController(ICourseService service) : ControllerBase
   {
     try
     {
+      if (!ModelState.IsValid)
+      {
+        return ValidationProblem(ModelState);
+      }
       Course created = _service.CreateCourse(request);
 
       return Created("/courses", created);
